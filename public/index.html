@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Speak - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: #1a1a1a;
+            padding: 40px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            width: 90%;
+            max-width: 450px;
+        }
+        h1 {
+            text-align: center;
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 600;
+        }
+        h2 {
+            color: #ccc;
+            margin-bottom: 25px;
+            font-size: 20px;
+            font-weight: 500;
+        }
+        .form-section {
+            display: none;
+        }
+        .form-section.active {
+            display: block;
+        }
+        input {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 15px;
+            color: #fff;
+        }
+        input::placeholder {
+            color: #777;
+        }
+        input:focus {
+            outline: none;
+            border-color: #666;
+            background: #333;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .primary-btn {
+            background: #444;
+            color: #fff;
+        }
+        .primary-btn:hover {
+            background: #555;
+        }
+        .secondary-btn {
+            background: #2a2a2a;
+            color: #aaa;
+            border: 1px solid #444;
+        }
+        .secondary-btn:hover {
+            background: #333;
+            color: #fff;
+        }
+        .message {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+            font-size: 14px;
+        }
+        .message.error {
+            background: #2a1515;
+            color: #ff6b6b;
+            border: 1px solid #3a1515;
+        }
+        .message.success {
+            background: #152a15;
+            color: #6bff6b;
+            border: 1px solid #153a15;
+        }
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            color: #666;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Quick Speak</h1>
+        
+        <div id="message" class="message"></div>
+
+        <!-- Normal Login (DEFAULT) -->
+        <div id="login-section" class="form-section active">
+            <h2>Login</h2>
+            <input type="text" id="login-username" placeholder="Username">
+            <input type="password" id="login-password" placeholder="Password">
+            <button class="primary-btn" onclick="login()">Login</button>
+            <div class="divider">OR</div>
+            <button class="secondary-btn" onclick="showSection('signup-section')">Create Account</button>
+            <button class="secondary-btn" onclick="showSection('quickpin-section')">Login with QuickPin</button>
+        </div>
+
+        <!-- Signup -->
+        <div id="signup-section" class="form-section">
+            <h2>Create Account</h2>
+            <input type="text" id="signup-username" placeholder="Choose a username">
+            <input type="password" id="signup-password" placeholder="Choose a password">
+            <input type="number" id="signup-age" placeholder="Enter your age">
+            <input type="text" id="signup-quickpin" placeholder="Create a QuickPin (6+ characters)">
+            <button class="primary-btn" onclick="signup()">Sign Up</button>
+            <div class="divider">OR</div>
+            <button class="secondary-btn" onclick="showSection('login-section')">Back to Login</button>
+        </div>
+
+        <!-- QuickPin Login -->
+        <div id="quickpin-section" class="form-section">
+            <h2>Quick Login</h2>
+            <input type="text" id="quickpin" placeholder="Enter your QuickPin">
+            <button class="primary-btn" onclick="quickPinLogin()">Login with QuickPin</button>
+            <div class="divider">OR</div>
+            <button class="secondary-btn" onclick="showSection('login-section')">Back to Login</button>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            document.querySelectorAll('.form-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            hideMessage();
+        }
+
+        function showMessage(text, isError = false) {
+            const msg = document.getElementById('message');
+            msg.textContent = text;
+            msg.className = 'message ' + (isError ? 'error' : 'success');
+            msg.style.display = 'block';
+        }
+
+        function hideMessage() {
+            document.getElementById('message').style.display = 'none';
+        }
+
+        async function quickPinLogin() {
+            const quickpin = document.getElementById('quickpin').value;
+
+            if (!quickpin) {
+                showMessage('Please enter your QuickPin', true);
+                return;
+            }
+
+            const response = await fetch('/api/quickpin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ quickpin })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showMessage(data.message, false);
+                setTimeout(() => window.location.href = '/menu', 1000);
+            } else {
+                showMessage(data.message, true);
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+
+            if (!username || !password) {
+                showMessage('Please enter both username and password', true);
+                return;
+            }
+
+            const response = await fetch('/api/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showMessage(data.message, false);
+                setTimeout(() => window.location.href = '/menu', 1000);
+            } else {
+                showMessage(data.message, true);
+            }
+        }
+
+        async function signup() {
+            const username = document.getElementById('signup-username').value;
+            const password = document.getElementById('signup-password').value;
+            const age = document.getElementById('signup-age').value;
+            const quickpin = document.getElementById('signup-quickpin').value;
+
+            if (!username || !password || !age || !quickpin) {
+                showMessage('Please fill in all fields', true);
+                return;
+            }
+
+            if (quickpin.length < 6) {
+                showMessage('QuickPin must be at least 6 characters', true);
+                return;
+            }
+
+            const response = await fetch('/api/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password, age, quickpin })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showMessage(data.message, false);
+                setTimeout(() => window.location.href = '/menu', 1500);
+            } else {
+                showMessage(data.message, true);
+            }
+        }
+    </script>
+</body>
+</html>

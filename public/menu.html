@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Speak - Menu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+        }
+        .header {
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            font-size: 24px;
+        }
+        .header .user-info {
+            color: #999;
+        }
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 18px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .menu-btn {
+            background: #2a2a2a;
+            color: #fff;
+            border: 1px solid #444;
+        }
+        .menu-btn:hover {
+            background: #333;
+        }
+        .primary-btn {
+            background: #444;
+            color: #fff;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .primary-btn:hover {
+            background: #555;
+        }
+        .secondary-btn {
+            background: #2a2a2a;
+            color: #aaa;
+            border: 1px solid #444;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .secondary-btn:hover {
+            background: #333;
+            color: #fff;
+        }
+        .danger-btn {
+            background: #2a1515;
+            color: #ff6b6b;
+            border: 1px solid #3a1515;
+            width: 100%;
+            margin: 10px 0;
+        }
+        .danger-btn:hover {
+            background: #3a1515;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 14px;
+            margin: 10px 0;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 15px;
+            color: #fff;
+            font-family: inherit;
+        }
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        input::placeholder, textarea::placeholder {
+            color: #777;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #666;
+            background: #333;
+        }
+        .message {
+            padding: 12px;
+            margin: 15px 0;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+        }
+        .message.error {
+            background: #2a1515;
+            color: #ff6b6b;
+            border: 1px solid #3a1515;
+        }
+        .message.success {
+            background: #152a15;
+            color: #6bff6b;
+            border: 1px solid #153a15;
+        }
+        .post {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 4px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .post-header {
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+        .post-content {
+            color: #fff;
+            font-size: 15px;
+        }
+        h2 {
+            color: #ccc;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Quick Speak</h1>
+        <div class="user-info">Logged in as: <span id="username">...</span></div>
+    </div>
+
+    <div class="container">
+        <!-- Main Menu -->
+        <div id="main-menu" class="section active">
+            <h2>Main Menu</h2>
+            <div class="menu-grid">
+                <button class="menu-btn" onclick="showSection('post-section')">Post</button>
+                <button class="menu-btn" onclick="showSection('view-posts-section')">View Posts</button>
+                <button class="menu-btn" onclick="showSection('settings-section')">Account Settings</button>
+                <button class="menu-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Post Section -->
+        <div id="post-section" class="section">
+            <h2>Create Post</h2>
+            <div id="post-message"></div>
+            <textarea id="post-content" placeholder="What do you want to say?"></textarea>
+            <button class="primary-btn" onclick="createPost()">Post</button>
+            <button class="secondary-btn" onclick="showSection('main-menu')">Back to Menu</button>
+        </div>
+
+        <!-- View Posts Section -->
+        <div id="view-posts-section" class="section">
+            <h2>All Posts</h2>
+            <div id="posts-container"></div>
+            <button class="secondary-btn" onclick="showSection('main-menu')">Back to Menu</button>
+        </div>
+
+        <!-- Settings Section -->
+        <div id="settings-section" class="section">
+            <h2>Account Settings</h2>
+            <button class="primary-btn" onclick="showSection('change-password-section')">Change Password</button>
+            <button class="primary-btn" onclick="showSection('quickpin-section')">Change QuickPin</button>
+            <button class="danger-btn" onclick="showSection('delete-account-section')">Delete Account</button>
+            <button class="secondary-btn" onclick="showSection('main-menu')">Back to Menu</button>
+        </div>
+
+        <!-- Change Password -->
+        <div id="change-password-section" class="section">
+            <h2>Change Password</h2>
+            <div id="password-message"></div>
+            <input type="password" id="current-password" placeholder="Current password">
+            <input type="password" id="new-password" placeholder="New password">
+            <button class="primary-btn" onclick="changePassword()">Change Password</button>
+            <button class="secondary-btn" onclick="showSection('settings-section')">Back</button>
+        </div>
+
+        <!-- Change QuickPin -->
+        <div id="quickpin-section" class="section">
+            <h2>Change QuickPin</h2>
+            <div id="quickpin-message"></div>
+            <input type="text" id="new-quickpin" placeholder="New QuickPin (6+ characters)">
+            <button class="primary-btn" onclick="changeQuickPin()">Update QuickPin</button>
+            <button class="secondary-btn" onclick="showSection('main-menu')">Back to Menu</button>
+        </div>
+
+        <!-- Delete Account -->
+        <div id="delete-account-section" class="section">
+            <h2>Delete Account</h2>
+            <div id="delete-message"></div>
+            <p style="color: #ff6b6b; margin: 20px 0;">Are you sure you want to delete your account? This cannot be undone.</p>
+            <input type="password" id="delete-password" placeholder="Enter your password to confirm">
+            <button class="danger-btn" onclick="deleteAccount()">Delete Account</button>
+            <button class="secondary-btn" onclick="showSection('settings-section')">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = null;
+
+        // Check if logged in
+        async function checkAuth() {
+            const response = await fetch('/api/user');
+            const data = await response.json();
+            
+            if (!data.loggedIn) {
+                window.location.href = '/';
+                return;
+            }
+            
+            currentUser = data;
+            document.getElementById('username').textContent = data.username;
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            if (sectionId === 'view-posts-section') {
+                loadPosts();
+            }
+        }
+
+        function showMessage(containerId, text, isError = false) {
+            const container = document.getElementById(containerId);
+            container.className = 'message ' + (isError ? 'error' : 'success');
+            container.textContent = text;
+        }
+
+        async function createPost() {
+            const content = document.getElementById('post-content').value;
+            
+            if (!content.trim()) {
+                showMessage('post-message', 'Please enter some content', true);
+                return;
+            }
+
+            const response = await fetch('/api/posts', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ content })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showMessage('post-message', data.message, false);
+                document.getElementById('post-content').value = '';
+                setTimeout(() => showSection('main-menu'), 1500);
+            } else {
+                showMessage('post-message', data.message, true);
+            }
+        }
+
+        async function loadPosts() {
+            const response = await fetch('/api/posts');
+            const data = await response.json();
+
+            const container = document.getElementById('posts-container');
+
+            if (!data.success || data.posts.length === 0) {
+                container.innerHTML = '<p style="color: #999; text-align: center;">No posts available.</p>';
+                return;
+            }
+
+            container.innerHTML = data.posts.map(post => `
+                <div class="post">
+                    <div class="post-header">${post.username} ${post.label || ''}</div>
+                    <div class="post-content">${post.content}</div>
+                </div>
+            `).join('');
+        }
+
+        async function changePassword() {
+            const currentPassword = document.getElementById('current-password').value;
+            const newPassword = document.getElementById('new-password').value;
+
+            if (!currentPassword || !newPassword) {
+                showMessage('password-message', 'Please fill in both fields', true);
+                return;
+            }
+
+            const response = await fetch('/api/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ currentPassword, newPassword })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showMessage('password-message', data.message, false);
+                document.getElementById('current-password').value = '';
+                document.getElementById('new-password').value = '';
+            } else {
+                showMessage('password-message', data.message, true);
+            }
+        }
+
+        async function changeQuickPin() {
+            const newPin = document.getElementById('new-quickpin').value;
+
+            if (newPin.length < 6) {
+                showMessage('quickpin-message', 'QuickPin must be at least 6 characters', true);
+                return;
+            }
+
+            const response = await fetch('/api/change-quickpin', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ newPin })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showMessage('quickpin-message', data.message, false);
+                document.getElementById('new-quickpin').value = '';
+            } else {
+                showMessage('quickpin-message', data.message, true);
+            }
+        }
+
+        async function deleteAccount() {
+            const password = document.getElementById('delete-password').value;
+
+            if (!password) {
+                showMessage('delete-message', 'Please enter your password', true);
+                return;
+            }
+
+            const response = await fetch('/api/delete-account', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ password })
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                showMessage('delete-message', data.message, false);
+                setTimeout(() => window.location.href = '/', 2000);
+            } else {
+                showMessage('delete-message', data.message, true);
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/';
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>
